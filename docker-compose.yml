@@ -1,0 +1,59 @@
+services:
+  # Shared PostgreSQL database for development and production testing
+  postgres:
+    image: postgres:16-alpine
+    container_name: rails_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: boilerplate_development
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rails_network
+
+  # Production Rails application (uses same DB as dev for testing)
+  production:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rails_app_production
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      RAILS_ENV: production
+      DATABASE_URL: postgres://postgres:password@postgres:5432/boilerplate_development
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-dummy_secret_key_base_for_testing_only_generate_with_rails_secret}
+      RAILS_LOG_TO_STDOUT: "1"
+      RAILS_SERVE_STATIC_FILES: "true"
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./storage:/rails/storage
+      - ./log:/rails/log
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks:
+      - rails_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  rails_network:
+    driver: bridge

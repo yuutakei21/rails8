@@ -1,0 +1,71 @@
+# See https://help.github.com/articles/ignoring-files for more about ignoring files.
+
+# Dependencies
+node_modules/
+vendor/bundle/
+
+# Built assets
+/app/assets/builds/*
+!/app/assets/builds/.keep
+/public/assets
+
+# Environment variables
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Rails specific
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/storage/*
+!/storage/.keep
+/public/packs
+/public/packs-test
+/public/uploads
+
+# Ignore master key for decrypting credentials and more
+/config/master.key
+/config/credentials/*.key
+
+# Database
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-*
+
+# Runtime data
+/tmp/pids/*
+/tmp/cache/*
+/tmp/sockets/*
+
+# Uploads
+/public/system
+
+# Kamal deployment
+.kamal/
+
+# Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test coverage
+/coverage/
+
+# Yarn
+yarn-error.log
+
+# NPM
+npm-debug.log*
+package-lock.json
+
+# Docker
+.dockerignore

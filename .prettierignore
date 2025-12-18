@@ -1,0 +1,12 @@
+node_modules
+build
+dist
+public/assets
+tmp
+log
+*.log
+.env
+.env.*
+!.env.example
+coverage
+.DS_Store
