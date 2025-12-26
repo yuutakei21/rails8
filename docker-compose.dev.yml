@@ -1,0 +1,87 @@
+# Docker Compose for Development Environment
+# Rails 8 + Vite + React with hot-reloading
+# Usage: docker-compose -f docker-compose.dev.yml up
+
+services:
+  # PostgreSQL database
+  postgres:
+    image: postgres:16-alpine
+    container_name: rails_postgres_dev
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: boilerplate_development
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rails_dev_network
+
+  # Redis for Action Cable and caching (optional but recommended)
+  redis:
+    image: redis:7-alpine
+    container_name: rails_redis_dev
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_dev_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rails_dev_network
+  # Rails application with hot-reloading
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: rails_web_dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgres://postgres:password@postgres:5432/boilerplate_development
+      REDIS_URL: redis://redis:6379/0
+      RAILS_LOG_TO_STDOUT: "1"
+      NODE_ENV: development
+      RUBY_DEBUG_OPEN: "true"
+      BUNDLE_PATH: /bundle
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/rails
+      - bundle_dev_cache:/bundle
+      - node_modules_dev:/rails/node_modules
+      - /rails/tmp
+      - /rails/log
+    working_dir: /rails
+    stdin_open: true
+    tty: true
+    networks:
+      - rails_dev_network
+
+volumes:
+  postgres_dev_data:
+    driver: local
+  redis_dev_data:
+    driver: local
+  bundle_dev_cache:
+    driver: local
+  node_modules_dev:
+    driver: local
+
+networks:
+  rails_dev_network:
+    driver: bridge

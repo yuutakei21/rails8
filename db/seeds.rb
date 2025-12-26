@@ -14,11 +14,11 @@ admin = User.find_or_create_by!(email: 'admin@example.com') do |user|
   user.password = 'password123'
   user.password_confirmation = 'password123'
   user.role = 'admin'
-  user.email_verified = true
+  user.email_verified_at = Time.current
 end
 
-unless admin.email_verified?
-  admin.update!(email_verified: true)
+unless admin.email_verified_at
+  admin.update!(email_verified_at: Time.current)
 end
 
 puts "Created admin user: #{admin.email} (password: password123)"
@@ -29,11 +29,11 @@ regular_user = User.find_or_create_by!(email: 'user@example.com') do |user|
   user.password = 'password123'
   user.password_confirmation = 'password123'
   user.role = 'user'
-  user.email_verified = true
+  user.email_verified_at = Time.current
 end
 
-unless regular_user.email_verified?
-  regular_user.update!(email_verified: true)
+unless regular_user.email_verified_at
+  regular_user.update!(email_verified_at: Time.current)
 end
 
 puts "Created regular user: #{regular_user.email} (password: password123)"

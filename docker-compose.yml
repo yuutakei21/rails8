@@ -20,6 +20,41 @@ services:
     networks:
       - rails_network
 
+  # Development Rails application with hot-reloading
+  development:
+    image: ruby:3.4.7-slim
+    container_name: rails_app_development
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgres://postgres:password@postgres:5432/boilerplate_development
+      RAILS_LOG_TO_STDOUT: "1"
+      NODE_ENV: development
+      RUBY_DEBUG_OPEN: "true"
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/rails
+      - bundle_cache:/usr/local/bundle
+      - node_modules:/rails/node_modules
+    working_dir: /rails
+    command: >
+      bash -c "
+        apt-get update -qq &&
+        apt-get install --no-install-recommends -y build-essential git curl libvips postgresql-client libyaml-dev nodejs npm &&
+        npm install -g yarn &&
+        bundle check || bundle install &&
+        yarn install &&
+        bin/rails db:prepare &&
+        bin/dev
+      "
+    stdin_open: true
+    tty: true
+    networks:
+      - rails_network
+
   # Production Rails application (uses same DB as dev for testing)
   production:
     build:
@@ -47,11 +82,14 @@ services:
       retries: 3
       start_period: 30s
     networks:
-      - rails_network
-    restart: unless-stopped
+      - rails_network    restart: unless-stopped
 
 volumes:
   postgres_data:
+    driver: local
+  bundle_cache:
+    driver: local
+  node_modules:
     driver: local
 
 networks:
